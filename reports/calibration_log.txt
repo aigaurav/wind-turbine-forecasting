@@ -1,0 +1,5 @@
+h= 1: n_cal 31,605 | q per level [0.83, 1.52, 1.82, 1.88, 1.63] | hold-out coverage 90.5% | median width 505 kW
+h= 3: n_cal 31,585 | q per level [1.64, 2.72, 3.07, 3.04, 3.93] | hold-out coverage 90.5% | median width 906 kW
+h= 6: n_cal 31,555 | q per level [2.61, 3.86, 4.2, 4.65, 5.96] | hold-out coverage 90.4% | median width 1255 kW
+h=12: n_cal 31,510 | q per level [4.28, 5.54, 6.09, 7.7, 9.19] | hold-out coverage 90.2% | median width 1745 kW
+h=36: n_cal 31,415 | q per level [8.05, 12.71, 10.26, 17.52, 14.53] | hold-out coverage 89.5% | median width 3063 kW

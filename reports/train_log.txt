@@ -1,0 +1,25 @@
+[18:26:24] grid 52,560 slots, 50,530 observed; supervised rows 50,160 (train 37,931 / test 12,229)
+[18:26:24] CV Persistence                R2 0.9604 ± 0.0088  RMSE 239.0 kW
+[18:26:24] CV Theoretical power curve    R2 0.8940 ± 0.0428  RMSE 393.6 kW
+[18:26:24] CV Ridge Regression           R2 0.9614 ± 0.0084  RMSE 236.0 kW
+[18:26:26] CV K-Nearest Neighbours       R2 0.9609 ± 0.0087  RMSE 237.6 kW
+[18:26:33] CV MLP Neural Network         R2 0.9617 ± 0.0084  RMSE 235.3 kW
+[18:26:36] CV Gradient Boosting          R2 0.9611 ± 0.0093  RMSE 237.3 kW
+[18:26:51] CV Random Forest              R2 0.9616 ± 0.0089  RMSE 235.2 kW
+[18:31:08] tuned RF in 257s -> {'n_estimators': 250, 'min_samples_leaf': 16, 'max_samples': 0.7, 'max_features': 0.7, 'max_depth': 24}
+[18:31:28] CV Random Forest (tuned)     R2 0.9619 ± 0.0088
+[18:31:28] TEST Persistence                R2 0.9677  RMSE 235.9  skill +0.0%
+[18:31:28] TEST Theoretical power curve    R2 0.8604  RMSE 490.4  skill -107.8%
+[18:31:28] TEST Ridge Regression           R2 0.9681  RMSE 234.2  skill +0.7%
+[18:31:29] TEST K-Nearest Neighbours       R2 0.9680  RMSE 234.7  skill +0.5%
+[18:31:31] TEST MLP Neural Network         R2 0.9687  RMSE 232.2  skill +1.6%
+[18:31:32] TEST Gradient Boosting          R2 0.9685  RMSE 232.9  skill +1.3%
+[18:31:41] TEST Random Forest              R2 0.9688  RMSE 231.8  skill +1.8%
+[18:31:50] TEST Random Forest (tuned)      R2 0.9688  RMSE 231.6  skill +1.8%
+[18:31:54] importance: power_lag_1=10, power_roll_mean_36=6, power=4, power_lag_2=4, power_lag_5=3
+[18:32:00] h= 1 ( 10 min) RF R2 0.9688 | persistence 0.9677 | +wind forecast 0.9955
+[18:32:15] h= 3 ( 30 min) RF R2 0.9187 | persistence 0.9140 | +wind forecast 0.9901
+[18:32:30] h= 6 ( 60 min) RF R2 0.8630 | persistence 0.8550 | +wind forecast 0.9841
+[18:32:42] h=12 (120 min) RF R2 0.7702 | persistence 0.7519 | +wind forecast 0.9752
+[18:32:53] h=36 (360 min) RF R2 0.4642 | persistence 0.3694 | +wind forecast 0.9465
+[18:32:53] artifacts written to /Users/gauravwaghmare/Projects/wind-turbine-forecasting/artifacts

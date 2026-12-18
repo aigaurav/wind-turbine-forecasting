@@ -1,0 +1,105 @@
+{
+  "method": "locally-adaptive split conformal (out-of-fold TimeSeriesSplit residuals)",
+  "alpha": 0.1,
+  "sigma_floor": 40.0,
+  "1": {
+    "level_edges": [
+      0,
+      250,
+      1000,
+      2000,
+      3000
+    ],
+    "q": [
+      0.8299,
+      1.5167,
+      1.8182,
+      1.8751,
+      1.631
+    ],
+    "n_calibration": 31605,
+    "test_coverage": 0.9047,
+    "mean_width": 641.4,
+    "median_width": 504.8
+  },
+  "3": {
+    "level_edges": [
+      0,
+      250,
+      1000,
+      2000,
+      3000
+    ],
+    "q": [
+      1.6391,
+      2.7216,
+      3.0748,
+      3.0426,
+      3.9269
+    ],
+    "n_calibration": 31585,
+    "test_coverage": 0.9054,
+    "mean_width": 1078.4,
+    "median_width": 905.9
+  },
+  "6": {
+    "level_edges": [
+      0,
+      250,
+      1000,
+      2000,
+      3000
+    ],
+    "q": [
+      2.605,
+      3.8586,
+      4.2038,
+      4.6456,
+      5.958
+    ],
+    "n_calibration": 31555,
+    "test_coverage": 0.904,
+    "mean_width": 1435.9,
+    "median_width": 1255.1
+  },
+  "12": {
+    "level_edges": [
+      0,
+      250,
+      1000,
+      2000,
+      3000
+    ],
+    "q": [
+      4.2845,
+      5.5439,
+      6.0942,
+      7.7029,
+      9.1919
+    ],
+    "n_calibration": 31510,
+    "test_coverage": 0.9024,
+    "mean_width": 1860.4,
+    "median_width": 1745.0
+  },
+  "36": {
+    "level_edges": [
+      0,
+      250,
+      1000,
+      2000,
+      3000
+    ],
+    "q": [
+      8.051,
+      12.7078,
+      10.2642,
+      17.5161,
+      14.5275
+    ],
+    "n_calibration": 31415,
+    "test_coverage": 0.8953,
+    "mean_width": 2503.3,
+    "median_width": 3062.6
+  }
+}

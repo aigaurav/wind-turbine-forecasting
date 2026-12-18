@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windcast — Wind Turbine Power Output Forecasting</title>
+  <meta name="description" content="Machine-learning forecasts of wind turbine power output, 10 minutes to 6 hours ahead, from 50,530 SCADA records.">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/static/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+
+<!-- ============================================================ NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="Windcast home">
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="currentColor"><circle cx="12" cy="10" r="1.6"/><path d="M12 10 L12.9 1.6 Q12 1 11.1 1.6Z"/><path d="M12 10 L19.7 13.6 Q19.8 14.7 19 15Z"/><path d="M12 10 L4.4 14.4 Q3.6 13.8 3.9 12.8Z"/><path d="M11.4 11.5h1.2l.6 11.5h-2.4z"/></g></svg>
+      Windcast
+    </a>
+    <div class="nav-links">
+      <a href="#replay">Replay</a>
+      <a href="#moment">Forecast</a>
+      <a href="#models">Models</a>
+      <a href="#inside">Insights</a>
+      <a href="#horizon">Horizons</a>
+      <a href="#simulator">Simulator</a>
+      <a href="#build">How it’s built</a>
+    </div>
+    <a class="nav-cta" href="/docs" target="_blank" rel="noopener">API</a>
+  </div>
+</nav>
+
+<!-- ============================================================ HERO -->
+<header class="hero dark" id="top">
+  <div class="wind-lines" aria-hidden="true">
+    <svg viewBox="0 0 1440 700" preserveAspectRatio="none">
+      <path d="M-100 180 C 300 120, 600 260, 1600 160"/>
+      <path d="M-100 300 C 400 240, 800 380, 1600 280"/>
+      <path d="M-100 450 C 300 400, 900 520, 1600 420"/>
+      <path d="M-100 560 C 500 520, 900 620, 1600 540"/>
+    </svg>
+  </div>
+  <div class="hero-copy reveal">
+    <p class="eyebrow">Wind Turbine Power Output Forecasting</p>
+    <h1>Know the wind’s<br><span class="grad">next move.</span></h1>
+    <p class="lede">Machine-learning forecasts for a 3.6&nbsp;MW turbine, from ten minutes to six hours ahead. Built on <span data-bind="records">50,530</span> real SCADA readings.</p>
+    <div class="cta-row">
+      <a class="btn" href="#replay">Watch the replay</a>
+      <a class="link" href="#simulator">Try the simulator <span aria-hidden="true">›</span></a>
+    </div>
+  </div>
+  <div class="turbine-wrap reveal" aria-hidden="true">
+    <div class="turbine-glow"></div>
+    <svg class="turbine" id="hero-turbine" viewBox="0 0 400 520">
+      <defs>
+        <linearGradient id="tower" x1="0" x2="1"><stop offset="0" stop-color="#6e6e73"/><stop offset=".45" stop-color="#f5f5f7"/><stop offset="1" stop-color="#86868b"/></linearGradient>
+        <linearGradient id="blade" x1="0" x2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a1a1a6"/></linearGradient>
+        <radialGradient id="hub" cx=".4" cy=".35"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#8e8e93"/></radialGradient>
+      </defs>
+      <path d="M193 170 L207 170 L214 520 L186 520 Z" fill="url(#tower)"/>
+      <rect x="182" y="152" width="44" height="22" rx="9" fill="url(#tower)"/>
+      <g class="rotor" id="hero-rotor" transform="rotate(0 200 162)">
+        <path d="M200 162 C 194 120, 196 60, 200 10 C 206 60, 210 120, 204 162 Z" fill="url(#blade)"/>
+        <path d="M200 162 C 194 120, 196 60, 200 10 C 206 60, 210 120, 204 162 Z" fill="url(#blade)" transform="rotate(120 200 162)"/>
+        <path d="M200 162 C 194 120, 196 60, 200 10 C 206 60, 210 120, 204 162 Z" fill="url(#blade)" transform="rotate(240 200 162)"/>
+      </g>
+      <circle cx="200" cy="162" r="11" fill="url(#hub)"/>
+    </svg>
+  </div>
+  <div class="stats reveal" id="hero-stats">
+    <div class="stat"><span class="stat-num" data-bind="r2">—</span><span class="stat-label">R² on 3 unseen months<br>10-minute horizon</span></div>
+    <div class="stat"><span class="stat-num" data-bind="cvr2">—</span><span class="stat-label">TimeSeriesSplit CV R²<br>tuned Random Forest</span></div>
+    <div class="stat"><span class="stat-num"><span data-bind="features">15</span></span><span class="stat-label">engineered temporal &amp;<br>rolling-window features</span></div>
+    <div class="stat"><span class="stat-num" data-bind="skill1h">—</span><span class="stat-label">lower error than persistence<br>at a 1-hour horizon</span></div>
+  </div>
+</header>
+
+<main>
+<!-- ============================================================ REPLAY -->
+<section class="section alt" id="replay">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Hold-out replay</p>
+      <h2>Three months it&nbsp;never&nbsp;saw.</h2>
+      <p class="sub">Every forecast below was produced ten minutes before the moment it predicts, on October–December 2018 data that was locked away from training and tuning. Press play to stream through it.</p>
+    </div>
+
+    <div class="toolbar reveal">
+      <div class="segmented" id="replay-span" role="tablist" aria-label="Window length">
+        <button data-days="1">1 day</button><button data-days="3" class="on">3 days</button><button data-days="7">1 week</button>
+      </div>
+      <button class="icon-btn" id="replay-play" aria-label="Play replay">
+        <svg viewBox="0 0 24 24" width="16" height="16" class="i-play"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 24 24" width="16" height="16" class="i-pause"><path d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor"/></svg>
+        <span>Play</span>
+      </button>
+      <label class="toggle"><input type="checkbox" id="replay-persist"> <span>Show persistence baseline</span></label>
+      <span class="toolbar-spacer"></span>
+      <span class="range-label" id="replay-label">—</span>
+    </div>
+
+    <div class="card chart-card reveal">
+      <div class="viz-legend" id="replay-legend"></div>
+      <div class="viz" id="replay-chart"></div>
+      <input type="range" class="scrubber" id="replay-scrub" min="0" max="100" value="0" aria-label="Move through the hold-out period">
+      <div class="scrub-ends"><span>Oct 1</span><span>Dec 31</span></div>
+    </div>
+
+    <div class="tiles reveal">
+      <div class="tile"><span class="tile-label">Random Forest error</span><span class="tile-num" id="rp-rf">—</span><span class="tile-foot">RMSE in this window</span></div>
+      <div class="tile"><span class="tile-label">Persistence error</span><span class="tile-num" id="rp-pe">—</span><span class="tile-foot">“next = now” baseline</span></div>
+      <div class="tile"><span class="tile-label">Window R²</span><span class="tile-num" id="rp-r2">—</span><span class="tile-foot">Random Forest</span></div>
+      <div class="tile"><span class="tile-label">Energy in window</span><span class="tile-num" id="rp-mwh">—</span><span class="tile-foot">actual generation</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ ANY MOMENT -->
+<section class="section" id="moment">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Multi-horizon forecast</p>
+      <h2>Pick a moment.<br>See the next six hours.</h2>
+      <p class="sub">Choose any point in the hold-out period. Five models — one per horizon — forecast 10&nbsp;min, 30&nbsp;min, 1&nbsp;h, 2&nbsp;h and 6&nbsp;h ahead, each with a calibrated 90% interval. Then compare with what really happened.</p>
+    </div>
+    <div class="toolbar reveal">
+      <input type="range" class="scrubber wide" id="moment-scrub" min="0" max="100" value="40" aria-label="Forecast origin">
+      <button class="pill-btn" id="moment-random">Surprise me</button>
+    </div>
+    <div class="moment-grid reveal">
+      <div class="card chart-card">
+        <div class="viz-legend" id="moment-legend"></div>
+        <div class="viz" id="moment-chart"></div>
+      </div>
+      <div class="card horizon-list">
+        <p class="card-kicker">Issued at</p>
+        <p class="card-title" id="moment-origin">—</p>
+        <p class="card-note" id="moment-now">—</p>
+        <ol id="moment-rows" class="hrows"></ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ MODELS -->
+<section class="section alt" id="models">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Benchmark</p>
+      <h2>Five models.<br>One fair test.</h2>
+      <p class="sub">Random shuffling lets a model peek at the future. Every model here was scored with an expanding-window <strong>TimeSeriesSplit</strong> — always trained on the past, validated on the next unseen block, with a one-hour gap so rolling features cannot leak.</p>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div class="card">
+        <div class="card-head">
+          <div><p class="card-kicker">Cross-validation · 5 folds · 10-min horizon</p><p class="card-title" id="bench-title">Error (RMSE, kW) — lower is better</p></div>
+          <div class="segmented small" id="bench-metric">
+            <button data-m="rmse" class="on">RMSE</button><button data-m="r2">R²</button><button data-m="skill">Skill</button>
+          </div>
+        </div>
+        <div class="viz" id="bench-chart"></div>
+        <p class="footnote">Bars show the mean across folds, whiskers ±1 standard deviation. Gray bars are naive baselines.</p>
+      </div>
+      <div class="card">
+        <p class="card-kicker">Leakage-free validation</p>
+        <p class="card-title">TimeSeriesSplit, expanding window</p>
+        <div class="tss" id="tss"></div>
+        <div class="tss-legend"><span><i class="k-train"></i>Train</span><span><i class="k-gap"></i>1-hour gap</span><span><i class="k-val"></i>Validate</span><span><i class="k-test"></i>Hold-out (never touched)</span></div>
+        <div class="tuned">
+          <p class="card-kicker">Tuned Random Forest</p>
+          <dl class="params" id="best-params"></dl>
+          <p class="footnote" id="tuning-note"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card reveal table-card">
+      <p class="card-kicker">Hold-out test · Oct 1 – Dec 31, 2018</p>
+      <p class="card-title">Final scores on data no model ever saw</p>
+      <div class="table-wrap"><table class="data-table" id="holdout-table"></table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ INSIDE -->
+<section class="section" id="inside">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Explainability</p>
+      <h2>What the model<br>pays attention to.</h2>
+      <p class="sub">The forest predicts how much output will <strong>change</strong> over the horizon. Shuffle one feature on the hold-out set and see how much worse that prediction gets. Recent power dynamics lead, and wind ramps and rolling statistics refine them.</p>
+    </div>
+    <div class="grid-2 reveal">
+      <div class="card">
+        <p class="card-kicker">Permutation importance · hold-out</p>
+        <p class="card-title">Error increase in ΔP when shuffled (kW)</p>
+        <div class="viz" id="imp-chart"></div>
+      </div>
+      <div class="card">
+        <p class="card-kicker">Where errors live</p>
+        <p class="card-title">RMSE by wind-speed band (kW)</p>
+        <div class="viz-legend" id="ws-legend"></div>
+        <div class="viz" id="ws-chart"></div>
+        <p class="footnote">Errors peak on the steep part of the power curve (≈7–13&nbsp;m/s), where a small change in wind causes a large change in power. Above rated speed, output is flat and easy to predict, except for sudden shutdowns.</p>
+      </div>
+    </div>
+    <div class="features reveal" id="feature-chips"></div>
+  </div>
+</section>
+
+<!-- ============================================================ HORIZON (dark) -->
+<section class="section dark" id="horizon">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Forecast horizon</p>
+      <h2>Further ahead is harder.<br><span class="grad">That’s where it pays off.</span></h2>
+      <p class="sub">Ten minutes out, “tomorrow looks like today” is very hard to beat. As the horizon grows, persistence collapses and the learned model pulls ahead. Add a weather-model wind forecast and the ceiling rises again.</p>
+    </div>
+    <div class="grid-2 wide-left reveal">
+      <div class="card dark-card">
+        <p class="card-kicker">Hold-out R² by horizon</p>
+        <div class="viz-legend" id="hz-legend"></div>
+        <div class="viz" id="hz-chart"></div>
+        <p class="footnote">“With wind forecast” assumes a perfect numerical-weather-prediction wind speed at the target time. It is an upper bound that shows what external forecasts would add.</p>
+      </div>
+      <div class="hz-tiles" id="hz-tiles"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ POWER CURVE -->
+<section class="section alt" id="curve">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Exploratory analysis</p>
+      <h2>The power curve,<br>as the turbine lived it.</h2>
+      <p class="sub">The manufacturer’s curve promises a clean S-shape. Real SCADA shows something else: cut-in at about 3.5&nbsp;m/s, rated power from about 13&nbsp;m/s, and a band of zero-output points where the turbine was stopped or curtailed despite good wind.</p>
+    </div>
+    <div class="grid-2 wide-left reveal">
+      <div class="card">
+        <p class="card-kicker">Wind speed vs. active power · 3,500-point sample</p>
+        <div class="viz-legend" id="pc-legend"></div>
+        <div class="viz" id="pc-chart"></div>
+      </div>
+      <div class="card">
+        <p class="card-kicker">Capacity factor by month</p>
+        <p class="card-title" id="cf-title">—</p>
+        <div class="viz" id="cf-chart"></div>
+        <div class="mini-stats" id="curve-stats"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ SIMULATOR -->
+<section class="section" id="simulator">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">Interactive</p>
+      <h2>Set the conditions.<br>Get the forecast.</h2>
+      <p class="sub">Describe the last six hours of weather and turbine behaviour. The simulator builds a 37-reading SCADA history, sends it to the live <code>/api/predict</code> endpoint, and returns forecasts from all five horizon models.</p>
+    </div>
+    <div class="sim reveal">
+      <div class="card sim-controls">
+        <div class="ctl">
+          <div class="ctl-top"><label for="s-ws">Wind speed now</label><output id="o-ws">9.0 m/s</output></div>
+          <input type="range" id="s-ws" min="0" max="25" step="0.1" value="9">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label for="s-ramp">Change over the last hour</label><output id="o-ramp">+1.5 m/s</output></div>
+          <input type="range" id="s-ramp" min="-5" max="5" step="0.1" value="1.5">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label for="s-dir">Wind direction</label><output id="o-dir">200°</output></div>
+          <input type="range" id="s-dir" min="0" max="359" step="1" value="200">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label for="s-hour">Time of day</label><output id="o-hour">14:00</output></div>
+          <input type="range" id="s-hour" min="0" max="23" step="1" value="14">
+        </div>
+        <div class="ctl">
+          <div class="ctl-top"><label for="s-avail">Recent output vs. power curve</label><output id="o-avail">100%</output></div>
+          <input type="range" id="s-avail" min="0" max="110" step="5" value="100">
+          <p class="ctl-hint">Drop to 0% to simulate a turbine that has been stopped or curtailed.</p>
+        </div>
+        <div class="presets">
+          <button class="chip" data-preset="calm">Calm night</button>
+          <button class="chip" data-preset="ramp">Morning ramp-up</button>
+          <button class="chip" data-preset="storm">Near cut-out storm</button>
+          <button class="chip" data-preset="stopped">Turbine stopped</button>
+        </div>
+      </div>
+      <div class="card sim-out dark-card">
+        <div class="sim-turbine" aria-hidden="true">
+          <svg viewBox="0 0 120 160"><rect x="58" y="44" width="4" height="116" rx="2" fill="#86868b"/>
+            <g id="sim-rotor" transform="rotate(0 60 44)">
+              <path d="M60 44 C58 30 58 12 60 2 C62 12 62 30 61.5 44Z" fill="#f5f5f7"/>
+              <path d="M60 44 C58 30 58 12 60 2 C62 12 62 30 61.5 44Z" fill="#f5f5f7" transform="rotate(120 60 44)"/>
+              <path d="M60 44 C58 30 58 12 60 2 C62 12 62 30 61.5 44Z" fill="#f5f5f7" transform="rotate(240 60 44)"/>
+            </g><circle cx="60" cy="44" r="4" fill="#fff"/></svg>
+        </div>
+        <p class="card-kicker">Forecast · 10 minutes ahead</p>
+        <p class="sim-big"><span id="sim-main">—</span><small>kW</small></p>
+        <p class="sim-int" id="sim-int">—</p>
+        <div class="sim-hz" id="sim-hz"></div>
+        <p class="footnote" id="sim-note">Current output in the scenario: —</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ BUILD -->
+<section class="section alt" id="build">
+  <div class="container">
+    <div class="section-head reveal">
+      <p class="eyebrow">How it’s built</p>
+      <h2>From raw SCADA<br>to a live API.</h2>
+    </div>
+    <div class="steps reveal">
+      <div class="step"><span class="step-n">01</span><h3>Ingest</h3><p>50,530 ten-minute SCADA records (Jan–Dec 2018) are downloaded and checksum-verified.</p></div>
+      <div class="step"><span class="step-n">02</span><h3>Clean</h3><p>Data is reindexed to a complete 10-minute grid so gaps stay gaps. Negative power is clipped, and downtime is flagged against the power curve.</p></div>
+      <div class="step"><span class="step-n">03</span><h3>Engineer</h3><p>15 features: lags, rolling means and volatility, wind ramps, cyclic direction and hour. Each uses only information up to the forecast origin.</p></div>
+      <div class="step"><span class="step-n">04</span><h3>Benchmark</h3><p>Ridge, k-NN, MLP, Gradient Boosting and Random Forest are compared against two naive baselines using TimeSeriesSplit CV.</p></div>
+      <div class="step"><span class="step-n">05</span><h3>Tune &amp; calibrate</h3><p>Randomised search tunes the Random Forest. Split-conformal intervals give an honest 90% band at every horizon.</p></div>
+      <div class="step"><span class="step-n">06</span><h3>Serve</h3><p>FastAPI serves the forecasts, OpenAPI docs and this site. It is tested with pytest and packaged with Docker.</p></div>
+    </div>
+    <div class="grid-2 reveal">
+      <div class="card">
+        <p class="card-kicker">Call the API</p>
+        <p class="card-title">One request, five horizons</p>
+<pre class="code"><code>curl -X POST localhost:8030/api/predict \
+  -H 'Content-Type: application/json' \
+  -d '{"history": [
+        {"timestamp": "2018-12-01T08:00",
+         "power": 1450.2, "wind_speed": 8.1,
+         "wind_direction": 205},
+        … 37 readings, 10 min apart …
+      ]}'</code></pre>
+        <a class="link" href="/docs" target="_blank" rel="noopener">Open interactive API docs <span aria-hidden="true">›</span></a>
+      </div>
+      <div class="card">
+        <p class="card-kicker">Stack</p>
+        <p class="card-title">Tools used</p>
+        <div class="stack">
+          <span>Python 3.11</span><span>pandas</span><span>NumPy</span><span>scikit-learn</span><span>FastAPI</span><span>Uvicorn</span><span>Pydantic</span><span>Matplotlib</span><span>pytest</span><span>Docker</span><span>GitHub Actions</span><span>Vanilla JS + SVG</span>
+        </div>
+        <p class="footnote">Dataset: Wind Turbine SCADA Dataset (Turkey, 2018), published on Kaggle by Berk Erisen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-title">Wind Turbine Power Output Forecasting</p>
+      <p>Machine Learning project by <strong>Gaurav Waghmare</strong>, B.Tech Engineering &amp; Computational Mechanics, IIT Delhi.<br>Guided by Prof. Arpit Agrawal · April 2026.</p>
+    </div>
+    <div class="footer-links">
+      <a href="#replay">Replay</a><a href="#models">Models</a><a href="#simulator">Simulator</a><a href="/docs">API docs</a><a href="/api/summary">Raw metrics (JSON)</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/charts.js"></script>
+<script src="/static/js/app.js"></script>
+</body>
+</html>
